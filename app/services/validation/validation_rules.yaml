@@ -1,0 +1,224 @@
+# ============================================================
+# GARAGE APPLICATION VALIDATION RULES
+# ============================================================
+# Edit this file to add/modify validation rules.
+# Changes take effect on server restart.
+# ============================================================
+
+# -----------------------------
+# REQUIRED FIELDS
+# -----------------------------
+required_fields:
+  critical:  # Missing = application cannot be submitted
+    - field: applicant.business_trade_name
+      message: "Business name is required"
+      page: 1
+    
+    - field: applicant.policy_period_from
+      message: "Policy start date is required"
+      page: 1
+    
+    - field: applicant.policy_period_to
+      message: "Policy end date is required"
+      page: 1
+    
+    - field: applicant.state
+      message: "State is required"
+      page: 1
+    
+    - field: locations
+      message: "At least one garage location is required"
+      page: 2
+      min_count: 1
+    
+    - field: coverage.liability_per_accident
+      message: "Liability coverage limit is required"
+      page: 6
+
+  error:  # Missing = error but can proceed
+    - field: applicant.phone
+      message: "Phone number is required"
+      page: 1
+    
+    - field: applicant.mailing_address
+      message: "Mailing address is required"
+      page: 1
+    
+    - field: applicant.years_in_operation
+      message: "Years in operation is required"
+      page: 1
+    
+    - field: applicant.description_of_ops
+      message: "Description of operations is required"
+      page: 1
+    
+    - field: drivers
+      message: "At least one driver must be listed"
+      page: 2
+      min_count: 1
+
+  warning:  # Missing = warning only
+    - field: applicant.website
+      message: "Website not provided"
+      page: 1
+
+# -----------------------------
+# TYPE VALIDATION RULES
+# -----------------------------
+type_rules:
+  dates:
+    - field: applicant.policy_period_from
+      format: "MM/DD/YYYY or YYYY-MM-DD"
+      must_be_future: true
+    
+    - field: applicant.policy_period_to
+      format: "MM/DD/YYYY or YYYY-MM-DD"
+      must_be_after: applicant.policy_period_from
+    
+    - field: drivers.*.date_of_birth
+      format: "MM/DD/YYYY or YYYY-MM-DD"
+      must_be_past: true
+      min_age: 16
+
+  numbers:
+    - field: applicant.years_in_operation
+      type: integer
+      min: 0
+      max: 200
+    
+    - field: applicant.years_experience
+      type: integer
+      min: 0
+      max: 100
+    
+    - field: coverage.liability_per_accident
+      type: dollar
+      min: 100000
+      message: "Liability must be at least $100,000"
+
+  percentages:
+    - field: sales_operations.retail_pct
+      min: 0
+      max: 100
+    
+    - field: sales_operations.wholesale_pct
+      min: 0
+      max: 100
+    
+    - field: sales_operations.broker_pct
+      min: 0
+      max: 100
+
+  phone:
+    - field: applicant.phone
+      format: "10 digits"
+
+  state:
+    - field: applicant.state
+      valid_values: ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","DC"]
+
+# -----------------------------
+# CROSS-FIELD VALIDATION
+# -----------------------------
+cross_field_rules:
+  - name: "Policy period validity"
+    condition: "policy_period_to > policy_period_from"
+    fields: [applicant.policy_period_from, applicant.policy_period_to]
+    message: "Policy end date must be after start date"
+    severity: error
+
+  - name: "Sales percentage total"
+    condition: "retail_pct + wholesale_pct + broker_pct == 100"
+    fields: [sales_operations.retail_pct, sales_operations.wholesale_pct, sales_operations.broker_pct]
+    message: "Retail + Wholesale + Broker must equal 100%"
+    severity: warning
+    skip_if_empty: true
+
+  - name: "New business experience"
+    condition: "years_in_operation < 3 AND experience_explanation is empty"
+    fields: [applicant.years_in_operation, applicant.experience_explanation]
+    message: "New businesses (< 3 years) require experience explanation"
+    severity: warning
+
+  - name: "Driver license state match"
+    condition: "driver.license_state != applicant.state"
+    fields: [drivers.*.license_state, applicant.state]
+    message: "Driver has out-of-state license"
+    severity: warning
+
+# -----------------------------
+# RED FLAGS (Auto-flagged for review)
+# -----------------------------
+red_flags:
+  - field: insurance_history.cancelled_or_refused
+    trigger_value: true
+    message: "Prior insurance cancelled or refused"
+    severity: critical
+    requires_explanation: true
+
+  - field: risk_factors.has_firearms
+    trigger_value: true
+    message: "Firearms kept on premises"
+    severity: warning
+    requires_explanation: true
+
+  - field: risk_factors.parks_on_street
+    trigger_value: true
+    message: "Parks customer vehicles on street"
+    severity: warning
+
+  - field: sales_operations.allows_extended_test_drives
+    trigger_value: true
+    message: "Allows extended/overnight test drives"
+    severity: warning
+    requires_explanation: true
+
+  - field: sales_operations.sells_salvage
+    trigger_value: true
+    message: "Sells salvage or total loss vehicles"
+    severity: warning
+
+# -----------------------------
+# STATE-SPECIFIC RULES
+# -----------------------------
+state_rules:
+  FL:
+    - rule: "UM/UIM selection required"
+      message: "Florida requires signed UM/UIM selection/rejection form"
+      severity: info
+    
+    - rule: "PIP coverage required"
+      message: "Florida requires PIP coverage selection"
+      severity: info
+
+  NY:
+    - rule: "SUM coverage"
+      message: "New York requires Supplementary UM coverage consideration"
+      severity: info
+
+  TX:
+    - rule: "UM/UIM rejection"
+      message: "Texas requires written UM/UIM rejection if not purchased"
+      severity: info
+
+# -----------------------------
+# BUSINESS LOGIC RULES
+# -----------------------------
+business_rules:
+  - name: "Loss history consistency"
+    rule: "If no_known_losses is false, loss details must be provided"
+    fields: [insurance_history.no_known_losses, insurance_history.losses]
+    message: "Loss history details required when losses are indicated"
+    severity: error
+
+  - name: "Dealer license requirement"
+    rule: "If conducting sales operations, dealer license should be present"
+    fields: [sales_operations.has_dealer_license, underwriting.gross_receipts_sales]
+    message: "Dealer license recommended for sales operations"
+    severity: warning
+
+  - name: "Location security"
+    rule: "Each location should have security information"
+    fields: [locations.*.security_type]
+    message: "Security information missing for location"
+    severity: warning

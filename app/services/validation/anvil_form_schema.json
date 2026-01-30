@@ -1,0 +1,562 @@
+[
+  {
+    "id": "policyPeriodStartDate",
+    "name": "Policy Period Start Date",
+    "type": "date",
+    "pageNum": 0,
+    "required": true
+  },
+  {
+    "id": "policyPeriodEndDate",
+    "name": "Policy Period End Date",
+    "type": "date",
+    "pageNum": 0,
+    "required": true
+  },
+  {
+    "id": "businessTradeName",
+    "name": "Business Trade Name",
+    "type": "shortText",
+    "pageNum": 0,
+    "required": true
+  },
+  {
+    "id": "businessMailingAddress",
+    "name": "Business Mailing Address",
+    "type": "usAddress",
+    "pageNum": 0,
+    "required": true,
+    "children": ["address", "city", "county", "zip_code"]
+  },
+  {
+    "id": "state",
+    "name": "State",
+    "type": "usState",
+    "pageNum": 0,
+    "required": true
+  },
+  {
+    "id": "phone",
+    "name": "Phone",
+    "type": "phone",
+    "pageNum": 0,
+    "required": true
+  },
+  {
+    "id": "inspectionContactPersonAndPhone",
+    "name": "Inspection Contact Person and Phone",
+    "type": "shortText",
+    "pageNum": 0,
+    "required": false
+  },
+  {
+    "id": "yearsBusinessInOperation",
+    "name": "Years Business in Operation",
+    "type": "integer",
+    "pageNum": 0,
+    "required": true,
+    "min": 0,
+    "max": 200
+  },
+  {
+    "id": "yearsOfExperienceInField",
+    "name": "Years of Experience in Field",
+    "type": "integer",
+    "pageNum": 0,
+    "required": true,
+    "min": 0,
+    "max": 100
+  },
+  {
+    "id": "priorExperienceAndSpecializedTraining",
+    "name": "Prior Experience and Specialized Training",
+    "type": "longText",
+    "pageNum": 0,
+    "required": false
+  },
+  {
+    "id": "descriptionOfOperations",
+    "name": "Description of Operations",
+    "type": "shortText",
+    "pageNum": 0,
+    "required": true
+  },
+  {
+    "id": "businessEntityType",
+    "name": "Business Entity Type",
+    "type": "radioGroup",
+    "pageNum": 0,
+    "required": true,
+    "options": ["INDIVIDUAL", "PARTNERSHIP", "CORPORATION", "LLC", "OTHER"]
+  },
+  {
+    "id": "businessEntityOtherDescription",
+    "name": "Business Entity Other Description",
+    "type": "shortText",
+    "pageNum": 0,
+    "required": false,
+    "conditionalOn": {"field": "businessEntityType", "value": "OTHER"}
+  },
+  {
+    "id": "websiteAddress",
+    "name": "Website Address",
+    "type": "shortText",
+    "pageNum": 0,
+    "required": false
+  },
+  {
+    "id": "totalGrossReceiptsDealerSales",
+    "name": "Total Gross Receipts Dealer Sales",
+    "type": "dollar",
+    "pageNum": 0,
+    "required": false,
+    "min": 0
+  },
+  {
+    "id": "totalGrossReceiptsServiceRepairs",
+    "name": "Total Gross Receipts Service/Repairs",
+    "type": "dollar",
+    "pageNum": 0,
+    "required": false,
+    "min": 0
+  },
+  {
+    "id": "privatePassengerAutosRepairPercent",
+    "name": "Private Passenger Autos Repair Percent",
+    "type": "percent",
+    "pageNum": 0,
+    "required": false
+  },
+  {
+    "id": "privatePassengerAutosSalesPercent",
+    "name": "Private Passenger Autos Sales Percent",
+    "type": "percent",
+    "pageNum": 0,
+    "required": false
+  },
+  {
+    "id": "totalRepairPercent",
+    "name": "Total Repair Percent",
+    "type": "percent",
+    "pageNum": 0,
+    "required": false,
+    "exactValue": 100,
+    "errorMessage": "Total repair percentage must equal 100%"
+  },
+  {
+    "id": "totalSalesPercent",
+    "name": "Total Sales Percent",
+    "type": "percent",
+    "pageNum": 0,
+    "required": false,
+    "exactValue": 100,
+    "errorMessage": "Total sales percentage must equal 100%"
+  },
+  {
+    "id": "employeeNameRow1",
+    "name": "Employee Name Row 1",
+    "type": "fullName",
+    "pageNum": 1,
+    "required": false,
+    "driverField": true,
+    "row": 1
+  },
+  {
+    "id": "dateOfBirthRow1",
+    "name": "Date of Birth Row 1",
+    "type": "date",
+    "pageNum": 1,
+    "required": false,
+    "driverField": true,
+    "row": 1,
+    "mustBePast": true,
+    "minAge": 16
+  },
+  {
+    "id": "driverLicenseNumberRow1",
+    "name": "Driver License Number Row 1",
+    "type": "shortText",
+    "pageNum": 1,
+    "required": false,
+    "driverField": true,
+    "row": 1
+  },
+  {
+    "id": "stateOfLicenseRow1",
+    "name": "State of License Row 1",
+    "type": "usState",
+    "pageNum": 1,
+    "required": false,
+    "driverField": true,
+    "row": 1
+  },
+  {
+    "id": "cdlYNRow1",
+    "name": "CDL Y/N Row 1",
+    "type": "yesNo",
+    "pageNum": 1,
+    "required": false,
+    "driverField": true,
+    "row": 1
+  },
+  {
+    "id": "allDriversValidLicense",
+    "name": "All Drivers Valid License",
+    "type": "radioGroup",
+    "pageNum": 1,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "driverLicenseExplanation",
+    "name": "Driver License Explanation",
+    "type": "longText",
+    "pageNum": 1,
+    "required": false,
+    "conditionalOn": {"field": "allDriversValidLicense", "value": "No"}
+  },
+  {
+    "id": "useContractOrOccasionalDrivers",
+    "name": "Use Contract or Occasional Drivers",
+    "type": "radioGroup",
+    "pageNum": 1,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "garageOperationLocation1",
+    "name": "Garage operation location 1",
+    "type": "shortText",
+    "pageNum": 2,
+    "required": true,
+    "locationField": true,
+    "locationNumber": 1
+  },
+  {
+    "id": "location1MobileOnly",
+    "name": "Location 1 mobile only",
+    "type": "checkbox",
+    "pageNum": 2,
+    "required": false,
+    "locationField": true,
+    "locationNumber": 1
+  },
+  {
+    "id": "garageOperationLocation2",
+    "name": "Garage operation location 2",
+    "type": "shortText",
+    "pageNum": 2,
+    "required": false,
+    "locationField": true,
+    "locationNumber": 2
+  },
+  {
+    "id": "currentCarrierName",
+    "name": "Current carrier name",
+    "type": "shortText",
+    "pageNum": 2,
+    "required": false
+  },
+  {
+    "id": "currentCarrierPolicyYear",
+    "name": "Current carrier policy year",
+    "type": "shortText",
+    "pageNum": 2,
+    "required": false
+  },
+  {
+    "id": "currentCarrierPremium",
+    "name": "Current carrier premium",
+    "type": "dollar",
+    "pageNum": 2,
+    "required": false,
+    "min": 0
+  },
+  {
+    "id": "lossHistorySelection",
+    "name": "Loss history selection",
+    "type": "radioGroup",
+    "pageNum": 2,
+    "required": false,
+    "options": ["No known losses", "Losses reported in last 36 months"]
+  },
+  {
+    "id": "loss1Date",
+    "name": "Loss 1 date",
+    "type": "date",
+    "pageNum": 2,
+    "required": false,
+    "conditionalOn": {"field": "lossHistorySelection", "value": "Losses reported in last 36 months"}
+  },
+  {
+    "id": "loss1Amount",
+    "name": "Loss 1 amount",
+    "type": "dollar",
+    "pageNum": 2,
+    "required": false,
+    "min": 0
+  },
+  {
+    "id": "loss1Description",
+    "name": "Loss 1 description",
+    "type": "shortText",
+    "pageNum": 2,
+    "required": false
+  },
+  {
+    "id": "insuranceCancelledOrRefused",
+    "name": "Insurance cancelled or refused",
+    "type": "radioGroup",
+    "pageNum": 2,
+    "required": false,
+    "options": ["Yes", "No"],
+    "redFlagValue": "Yes"
+  },
+  {
+    "id": "insuranceCancellationExplanation",
+    "name": "Insurance cancellation explanation",
+    "type": "longText",
+    "pageNum": 2,
+    "required": false,
+    "conditionalOn": {"field": "insuranceCancelledOrRefused", "value": "Yes"}
+  },
+  {
+    "id": "location1LotSecurityNone",
+    "name": "Location 1 lot security - None",
+    "type": "checkbox",
+    "pageNum": 3,
+    "required": false,
+    "securityField": true,
+    "locationNumber": 1,
+    "securityType": "None"
+  },
+  {
+    "id": "location1LotSecurityFenceGate",
+    "name": "Location 1 lot security - Fence & Gate",
+    "type": "checkbox",
+    "pageNum": 3,
+    "required": false,
+    "securityField": true,
+    "locationNumber": 1,
+    "securityType": "Fence & Gate"
+  },
+  {
+    "id": "location1LotSecurityPostCable",
+    "name": "Location 1 lot security - Post & Cable",
+    "type": "checkbox",
+    "pageNum": 3,
+    "required": false,
+    "securityField": true,
+    "locationNumber": 1,
+    "securityType": "Post & Cable"
+  },
+  {
+    "id": "location1LotSecurityInBuilding",
+    "name": "Location 1 lot security - In Building",
+    "type": "checkbox",
+    "pageNum": 3,
+    "required": false,
+    "securityField": true,
+    "locationNumber": 1,
+    "securityType": "In Building"
+  },
+  {
+    "id": "location1LotSecurityOther",
+    "name": "Location 1 lot security - Other",
+    "type": "checkbox",
+    "pageNum": 3,
+    "required": false,
+    "securityField": true,
+    "locationNumber": 1,
+    "securityType": "Other"
+  },
+  {
+    "id": "vehiclesLoanedToCustomers",
+    "name": "Vehicles loaned to customers",
+    "type": "radioGroup",
+    "pageNum": 3,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "firearmsKeptOnPremises",
+    "name": "Firearms kept on premises",
+    "type": "radioGroup",
+    "pageNum": 3,
+    "required": false,
+    "options": ["Yes", "No"],
+    "redFlagValue": "Yes"
+  },
+  {
+    "id": "dogsOnPremises",
+    "name": "Dogs on premises",
+    "type": "radioGroup",
+    "pageNum": 3,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "conductTowingOperations",
+    "name": "Conduct towing operations",
+    "type": "radioGroup",
+    "pageNum": 3,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "question21ParkCustomerVehiclesOnStreet",
+    "name": "Park customer vehicles on street",
+    "type": "radioGroup",
+    "pageNum": 4,
+    "required": false,
+    "options": ["Yes", "No"],
+    "redFlagValue": "Yes"
+  },
+  {
+    "id": "question24HaveDealersLicense",
+    "name": "Have dealer's license",
+    "type": "radioGroup",
+    "pageNum": 4,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "question24LicensedStates",
+    "name": "Licensed states",
+    "type": "shortText",
+    "pageNum": 4,
+    "required": false,
+    "conditionalOn": {"field": "question24HaveDealersLicense", "value": "Yes"}
+  },
+  {
+    "id": "question25RetailPercentage",
+    "name": "Retail percentage",
+    "type": "percent",
+    "pageNum": 4,
+    "required": false
+  },
+  {
+    "id": "question25WholesalePercentage",
+    "name": "Wholesale percentage",
+    "type": "percent",
+    "pageNum": 4,
+    "required": false
+  },
+  {
+    "id": "question25BrokerPercentage",
+    "name": "Broker percentage",
+    "type": "percent",
+    "pageNum": 4,
+    "required": false
+  },
+  {
+    "id": "question28PlatesIssuedAutos",
+    "name": "Plates issued - Autos",
+    "type": "integer",
+    "pageNum": 4,
+    "required": false,
+    "min": 0
+  },
+  {
+    "id": "question28PlatesIssuedMotorcycles",
+    "name": "Plates issued - Motorcycles",
+    "type": "integer",
+    "pageNum": 4,
+    "required": false,
+    "min": 0
+  },
+  {
+    "id": "vehiclesSoldPerYear",
+    "name": "Vehicles sold per year",
+    "type": "integer",
+    "pageNum": 5,
+    "required": false,
+    "min": 0
+  },
+  {
+    "id": "sellSalvageOrTotalLoss",
+    "name": "Sell salvage or total loss",
+    "type": "radioGroup",
+    "pageNum": 5,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "rideAlongOnTestDrives",
+    "name": "Ride along on test drives",
+    "type": "radioGroup",
+    "pageNum": 5,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "verifyDriversLicense",
+    "name": "Verify driver's license",
+    "type": "radioGroup",
+    "pageNum": 5,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "allowExtendedTestDrives",
+    "name": "Allow extended test drives",
+    "type": "radioGroup",
+    "pageNum": 5,
+    "required": false,
+    "options": ["Yes", "No"],
+    "redFlagValue": "Yes"
+  },
+  {
+    "id": "sellGasoline",
+    "name": "Sell gasoline",
+    "type": "radioGroup",
+    "pageNum": 6,
+    "required": false,
+    "options": ["Yes", "No"]
+  },
+  {
+    "id": "gallonsSoldAnnually",
+    "name": "Gallons sold annually",
+    "type": "integer",
+    "pageNum": 6,
+    "required": false,
+    "conditionalOn": {"field": "sellGasoline", "value": "Yes"},
+    "min": 0
+  },
+  {
+    "id": "liabilityLimitPerAccident",
+    "name": "Liability limit per accident",
+    "type": "dollar",
+    "pageNum": 6,
+    "required": false,
+    "min": 0,
+    "coverage": true
+  },
+  {
+    "id": "liabilityLimitAggregate",
+    "name": "Liability limit aggregate",
+    "type": "dollar",
+    "pageNum": 6,
+    "required": false,
+    "min": 0,
+    "coverage": true
+  },
+  {
+    "id": "medicalPaymentsLimitAmount",
+    "name": "Medical payments limit amount",
+    "type": "dollar",
+    "pageNum": 6,
+    "required": false,
+    "min": 0,
+    "coverage": true
+  },
+  {
+    "id": "garagekeepersLocation1TotalLotLimit",
+    "name": "Garagekeepers location 1 total lot limit",
+    "type": "dollar",
+    "pageNum": 6,
+    "required": false,
+    "min": 0,
+    "coverage": true
+  }
+]

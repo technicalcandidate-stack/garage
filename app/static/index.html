@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garage Application Validator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .upload-section {
+            text-align: center;
+            padding: 40px;
+            border: 3px dashed #ddd;
+            border-radius: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-section:hover, .upload-section.dragover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .upload-section input[type="file"] {
+            display: none;
+        }
+        
+        .upload-section .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .upload-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .upload-section p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 15px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar.active {
+            display: block;
+        }
+        
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .status-message.active {
+            display: block;
+        }
+        
+        .status-message.info {
+            background: #e7f3ff;
+            color: #0066cc;
+        }
+        
+        .status-message.success {
+            background: #e7ffe7;
+            color: #006600;
+        }
+        
+        .status-message.error {
+            background: #ffe7e7;
+            color: #cc0000;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .results-section.active {
+            display: block;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            background: #f8f9fa;
+        }
+        
+        .summary-item.critical {
+            background: #ffebee;
+            border: 2px solid #f44336;
+        }
+        
+        .summary-item.error {
+            background: #fff3e0;
+            border: 2px solid #ff9800;
+        }
+        
+        .summary-item.warning {
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+        }
+        
+        .summary-item.info {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+        }
+        
+        .summary-item.valid {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+        }
+        
+        .summary-item .count {
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .summary-item .label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .status-badge.VALID {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .status-badge.WARNINGS {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .status-badge.ERRORS {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .status-badge.CRITICAL {
+            background: #f44336;
+            color: white;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .error-list {
+            list-style: none;
+        }
+        
+        .error-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        
+        .error-item.CRITICAL {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+        
+        .error-item.ERROR {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+        
+        .error-item.WARNING {
+            background: #fff8e1;
+            border-left-color: #ffc107;
+        }
+        
+        .error-item.INFO {
+            background: #e3f2fd;
+            border-left-color: #2196f3;
+        }
+        
+        .error-item .severity {
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .error-item .message {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .error-item .details {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .error-item .field-path {
+            font-family: monospace;
+            background: rgba(0,0,0,0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        
+        .error-item .suggestion {
+            margin-top: 8px;
+            padding: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .error-item .suggestion::before {
+            content: "💡 ";
+        }
+        
+        .red-flag {
+            background: linear-gradient(135deg, #ff5252 0%, #d32f2f 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .red-flag h4 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .red-flag .context {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        .supplementals {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .supplemental-tag {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid #a5d6a7;
+        }
+        
+        .extracted-data {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow: auto;
+        }
+        
+        .extracted-data pre {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s;
+        }
+        
+        .tab:hover {
+            background: #f5f5f5;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .file-info .icon {
+            font-size: 40px;
+        }
+        
+        .file-info .name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .file-info .size {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .no-errors {
+            text-align: center;
+            padding: 30px;
+            color: #4caf50;
+        }
+        
+        .no-errors .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Garage Application Validator</h1>
+            <p>Upload your PDF application to extract data and run comprehensive validation</p>
+        </header>
+        
+        <div class="card">
+            <div class="upload-section" id="dropZone">
+                <div class="icon">📄</div>
+                <h3>Drop your PDF here or click to browse</h3>
+                <p>Supports filled garage liability application forms (PDF format)</p>
+                <input type="file" id="fileInput" accept=".pdf">
+                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                    Select PDF File
+                </button>
+            </div>
+            
+            <div class="progress-bar" id="progressBar">
+                <div class="fill" id="progressFill"></div>
+            </div>
+            
+            <div class="status-message" id="statusMessage"></div>
+        </div>
+        
+        <div class="results-section" id="resultsSection">
+            <div class="card">
+                <div class="file-info" id="fileInfo">
+                    <div class="icon">📄</div>
+                    <div>
+                        <div class="name" id="fileName">-</div>
+                        <div class="size" id="fileSize">-</div>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab active" data-tab="validation">Validation Results</button>
+                    <button class="tab" data-tab="extracted">Extracted Data</button>
+                </div>
+                
+                <div class="tab-content active" id="validation-tab">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <span class="status-badge" id="overallStatus">-</span>
+                        <p id="submissionStatus" style="margin-top: 10px; color: #666;"></p>
+                    </div>
+                    
+                    <div class="summary-grid" id="summaryGrid">
+                        <div class="summary-item critical">
+                            <span class="count" id="criticalCount">0</span>
+                            <span class="label">Critical</span>
+                        </div>
+                        <div class="summary-item error">
+                            <span class="count" id="errorCount">0</span>
+                            <span class="label">Errors</span>
+                        </div>
+                        <div class="summary-item warning">
+                            <span class="count" id="warningCount">0</span>
+                            <span class="label">Warnings</span>
+                        </div>
+                        <div class="summary-item info">
+                            <span class="count" id="infoCount">0</span>
+                            <span class="label">Info</span>
+                        </div>
+                    </div>
+                    
+                    <div id="redFlagsSection" style="display: none;">
+                        <h3 class="section-title">🚨 Red Flags</h3>
+                        <div id="redFlagsList"></div>
+                    </div>
+                    
+                    <div id="supplementalsSection" style="display: none;">
+                        <h3 class="section-title">📋 Required Supplemental Forms</h3>
+                        <div class="supplementals" id="supplementalsList"></div>
+                    </div>
+                    
+                    <div id="errorsSection">
+                        <h3 class="section-title">Validation Details</h3>
+                        <ul class="error-list" id="errorsList"></ul>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="extracted-tab">
+                    <div id="extractionWarnings" style="display: none; margin-bottom: 20px;">
+                        <h3 class="section-title">⚠️ Extraction Warnings</h3>
+                        <div id="warningsList" style="background: #fff3cd; padding: 15px; border-radius: 8px; color: #856404;"></div>
+                    </div>
+                    
+                    <div id="formFieldsDebug" style="display: none; margin-bottom: 20px;">
+                        <h3 class="section-title">📋 Form Fields Found in PDF</h3>
+                        <p style="color: #666; margin-bottom: 10px;">These are the actual form field names from the PDF:</p>
+                        <div class="extracted-data" style="max-height: 200px;">
+                            <pre id="formFieldsJson">-</pre>
+                        </div>
+                    </div>
+                    
+                    <h3 class="section-title">Extracted Application Data</h3>
+                    <div class="extracted-data">
+                        <pre id="extractedJson">-</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const statusMessage = document.getElementById('statusMessage');
+        const resultsSection = document.getElementById('resultsSection');
+        
+        // Drag and drop handling
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'));
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'));
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        // Tab handling
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
+            });
+        });
+        
+        async function handleFile(file) {
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                showStatus('error', 'Please select a PDF file');
+                return;
+            }
+            
+            // Update file info
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            
+            // Show progress
+            progressBar.classList.add('active');
+            progressFill.style.width = '0%';
+            showStatus('info', 'Uploading and extracting PDF...');
+            resultsSection.classList.remove('active');
+            
+            try {
+                // Step 1: Extract PDF
+                progressFill.style.width = '30%';
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const extractResponse = await fetch('/api/v1/extraction/extract-direct', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!extractResponse.ok) {
+                    const error = await extractResponse.json();
+                    throw new Error(error.detail || 'Extraction failed');
+                }
+                
+                const extractedData = await extractResponse.json();
+                progressFill.style.width = '60%';
+                showStatus('info', 'Validating extracted data...');
+                
+                // Display extracted data
+                document.getElementById('extractedJson').textContent = JSON.stringify(extractedData, null, 2);
+                
+                // Display extraction warnings
+                const warningsSection = document.getElementById('extractionWarnings');
+                const warningsList = document.getElementById('warningsList');
+                if (extractedData.warnings && extractedData.warnings.length > 0) {
+                    warningsSection.style.display = 'block';
+                    warningsList.innerHTML = extractedData.warnings.map(w => `<div>⚠️ ${w}</div>`).join('');
+                } else {
+                    warningsSection.style.display = 'none';
+                }
+                
+                // Display form fields debug info
+                const formFieldsSection = document.getElementById('formFieldsDebug');
+                const formFieldsJson = document.getElementById('formFieldsJson');
+                if (extractedData.form_fields_debug && Object.keys(extractedData.form_fields_debug).length > 0) {
+                    formFieldsSection.style.display = 'block';
+                    formFieldsJson.textContent = JSON.stringify(extractedData.form_fields_debug, null, 2);
+                } else {
+                    formFieldsSection.style.display = 'block';
+                    formFieldsJson.textContent = 'No form fields found in PDF. The PDF may be:\n' +
+                        '- A scanned image (not a fillable form)\n' +
+                        '- A "flattened" PDF where form fields were converted to static text\n' +
+                        '- A PDF that uses annotations instead of form fields';
+                }
+                
+                // Clean extracted data before validation
+                const cleanedData = cleanExtractedData(extractedData);
+                
+                // Step 2: Validate
+                const validateResponse = await fetch('/api/v1/validation/validate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        application_data: cleanedData
+                    })
+                });
+                
+                if (!validateResponse.ok) {
+                    const error = await validateResponse.json();
+                    throw new Error(error.detail || 'Validation failed');
+                }
+                
+                const validationResult = await validateResponse.json();
+                progressFill.style.width = '100%';
+                
+                // Display results
+                displayResults(validationResult);
+                showStatus('success', 'Validation complete!');
+                resultsSection.classList.add('active');
+                
+            } catch (error) {
+                showStatus('error', `Error: ${error.message}`);
+                console.error(error);
+            } finally {
+                setTimeout(() => {
+                    progressBar.classList.remove('active');
+                }, 500);
+            }
+        }
+        
+        function displayResults(result) {
+            // Overall status
+            const statusBadge = document.getElementById('overallStatus');
+            statusBadge.textContent = result.overall_status;
+            statusBadge.className = 'status-badge ' + result.overall_status;
+            
+            // Submission status
+            const submissionStatus = document.getElementById('submissionStatus');
+            if (result.submission_ready) {
+                submissionStatus.innerHTML = '✅ Application is ready for submission';
+                submissionStatus.style.color = '#4caf50';
+            } else {
+                submissionStatus.innerHTML = '❌ Application has issues that must be resolved before submission';
+                submissionStatus.style.color = '#f44336';
+            }
+            
+            // Summary counts
+            document.getElementById('criticalCount').textContent = result.summary?.critical_count || 0;
+            document.getElementById('errorCount').textContent = result.summary?.error_count || 0;
+            document.getElementById('warningCount').textContent = result.summary?.warning_count || 0;
+            document.getElementById('infoCount').textContent = result.summary?.info_count || 0;
+            
+            // Red flags
+            const redFlagsSection = document.getElementById('redFlagsSection');
+            const redFlagsList = document.getElementById('redFlagsList');
+            redFlagsList.innerHTML = '';
+            
+            if (result.red_flags && result.red_flags.length > 0) {
+                redFlagsSection.style.display = 'block';
+                result.red_flags.forEach(flag => {
+                    redFlagsList.innerHTML += `
+                        <div class="red-flag">
+                            <h4>⚠️ ${flag.error_message}</h4>
+                            <p class="context">${flag.insurance_context || ''}</p>
+                        </div>
+                    `;
+                });
+            } else {
+                redFlagsSection.style.display = 'none';
+            }
+            
+            // Supplementals
+            const supplementalsSection = document.getElementById('supplementalsSection');
+            const supplementalsList = document.getElementById('supplementalsList');
+            supplementalsList.innerHTML = '';
+            
+            if (result.required_supplementals && result.required_supplementals.length > 0) {
+                supplementalsSection.style.display = 'block';
+                result.required_supplementals.forEach(supp => {
+                    supplementalsList.innerHTML += `
+                        <span class="supplemental-tag">${formatSupplemental(supp)}</span>
+                    `;
+                });
+            } else {
+                supplementalsSection.style.display = 'none';
+            }
+            
+            // Error list
+            const errorsList = document.getElementById('errorsList');
+            errorsList.innerHTML = '';
+            
+            const allErrors = [
+                ...(result.errors?.critical || []),
+                ...(result.errors?.errors || []),
+                ...(result.errors?.warnings || []),
+                ...(result.errors?.info || [])
+            ];
+            
+            if (allErrors.length === 0) {
+                errorsList.innerHTML = `
+                    <div class="no-errors">
+                        <div class="icon">✅</div>
+                        <p>No validation issues found!</p>
+                    </div>
+                `;
+            } else {
+                allErrors.forEach(error => {
+                    errorsList.innerHTML += `
+                        <li class="error-item ${error.severity}">
+                            <div class="severity">${error.severity}</div>
+                            <div class="message">${error.error_message}</div>
+                            <div class="details">
+                                <span class="field-path">${error.field_path}</span>
+                                ${error.question_reference ? ` • Question: ${error.question_reference}` : ''}
+                            </div>
+                            ${error.suggestion ? `<div class="suggestion">${error.suggestion}</div>` : ''}
+                        </li>
+                    `;
+                });
+            }
+        }
+        
+        function showStatus(type, message) {
+            statusMessage.className = 'status-message active ' + type;
+            statusMessage.textContent = message;
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        
+        function formatSupplemental(code) {
+            const names = {
+                'antique_classic_questionnaire': 'Antique/Classic Auto',
+                'boat_watercraft_questionnaire': 'Boat/Watercraft',
+                'heavy_vehicle_questionnaire': 'Heavy Vehicle',
+                'motorcycle_offroad_questionnaire': 'Motorcycle & Off-Road',
+                'salvage_yard_questionnaire': 'Salvage Yard',
+                'towing_operations_questionnaire': 'Towing Operations',
+                'valet_parking_questionnaire': 'Valet Parking',
+                'storage_facilities_questionnaire': 'Storage Facilities'
+            };
+            return names[code] || code.replace(/_/g, ' ').replace(/questionnaire/i, '').trim();
+        }
+        
+        function cleanExtractedData(data) {
+            // Clean the extracted data to remove obvious garbage from PDF text parsing
+            const cleaned = {
+                applicant: data.applicant || {},
+                underwriting: data.underwriting || {},
+                insurance_history: data.insurance_history || {},
+                risk_factors: data.risk_factors || {},
+                sales_operations: data.sales_operations || {},
+                service_operations: data.service_operations || {},
+                coverage: data.coverage || {},
+                drivers: [],
+                locations: data.locations || [],
+                operations_breakdown: data.operations_breakdown || []
+            };
+            
+            // Filter out garbage driver entries
+            const garbagePatterns = [
+                'Page', 'Legal', 'Loss', 'Yes', 'No', 'Optional', 
+                'Aggregate', 'Dealers', 'Commercial', 'Medical',
+                'Broadened', 'Auto', 'Contractors', 'Cleaning',
+                'road', 'miles', 'for', 'Buy', 'sutie', 'Powers'
+            ];
+            
+            const seenNames = new Set();
+            
+            if (data.drivers && Array.isArray(data.drivers)) {
+                for (const driver of data.drivers) {
+                    const name = driver.name || '';
+                    
+                    // Skip garbage entries
+                    if (garbagePatterns.includes(name)) continue;
+                    
+                    // Skip duplicates
+                    if (seenNames.has(name)) continue;
+                    seenNames.add(name);
+                    
+                    // Clean invalid values
+                    const cleanedDriver = { ...driver };
+                    
+                    // Fix location_number
+                    if (cleanedDriver.location_number && cleanedDriver.location_number > 4) {
+                        cleanedDriver.location_number = null;
+                    }
+                    
+                    // Fix status_code
+                    if (cleanedDriver.status_code && (cleanedDriver.status_code > 10 || cleanedDriver.status_code < 1)) {
+                        cleanedDriver.status_code = null;
+                    }
+                    
+                    // Fix auto_use_code
+                    if (cleanedDriver.auto_use_code) {
+                        const code = cleanedDriver.auto_use_code.toUpperCase();
+                        if (!['A', 'B', 'C'].includes(code)) {
+                            cleanedDriver.auto_use_code = null;
+                        } else {
+                            cleanedDriver.auto_use_code = code;
+                        }
+                    }
+                    
+                    cleaned.drivers.push(cleanedDriver);
+                }
+            }
+            
+            return cleaned;
+        }
+    </script>
+</body>
+</html>

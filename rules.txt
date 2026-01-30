@@ -1,0 +1,40 @@
+# Garage Liability Application Validation Rules
+# You can edit this file to change validation rules without code changes!
+# The LLM will interpret and apply these rules.
+
+## Required Fields
+1. Business name is required
+2. Mailing address is required  
+3. At least one garage operation location is required (or mark as 100% Mobile)
+4. Liability coverage limit per accident is required
+5. At least one driver must be listed
+
+## Business Logic Rules
+6. If years in business is less than 3, an experience explanation is required
+7. Policy end date must be after policy start date
+8. If not a new venture AND not "no prior insurance", prior carrier information is required
+9. Either "No Known Losses" must be checked OR loss details must be provided
+10. Each location must have security type specified (unless 100% mobile)
+
+## Coverage Rules
+11. Liability limit should be at least $100,000 for most garage operations
+12. If garagekeepers coverage is requested, a limit must be specified
+
+## State-Specific Rules
+13. Florida (FL) requires PIP coverage selection
+14. Kentucky (KY) requires signed UM/UIM selection form
+15. New York (NY) requires supplemental spousal liability form
+
+## Risk Flags (Warnings - for underwriter review)
+16. If salvage operations exceed 25%, flag for underwriter review
+17. If more than 3 losses in past 3 years, flag as high risk
+18. If business description mentions towing but towing percentage is 0%, flag inconsistency
+19. Driver over age 75 should be flagged for review
+20. If gross receipts exceed $500,000 but only 1 employee, verify staffing
+
+## Data Quality Rules
+21. Phone number must be 10 digits
+22. Zip code must be 5 digits  
+23. State must be valid 2-letter abbreviation
+24. Driver license number format should match the state's format
+25. Dates must be in valid format (MM/DD/YYYY or YYYY-MM-DD)
